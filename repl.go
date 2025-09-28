@@ -63,5 +63,10 @@ func getCommands() map[string]cliCommand{
 			description:	"Exits the Pokedex",
 			callback:		commandExit,
 		},
+		"map": {
+			name:			"map",
+			description:	"Print Pokemon world locations.",
+			callback:		commandMap,
+		},
 	}
 }
