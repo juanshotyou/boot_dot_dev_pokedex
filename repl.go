@@ -5,12 +5,20 @@ import (
 	"strings"
 	"bufio"
 	"os"
+	"k3gtpi.jumpingcrab.com/go-learning/pokedexcli/internal/pokecache"
+	"time"
 )
 
 type cliCommand struct {
 	name		string
 	description	string
-	callback	func() error
+	callback	func(*PokedexConfig, *pokecache.Cache) error
+}
+
+type PokedexConfig struct {
+	Next		*string
+	Previous	*string
+	Results		[]map[string]string
 }
 
 var supportedCommands map[string]cliCommand
@@ -18,6 +26,8 @@ var supportedCommands map[string]cliCommand
 func startRepl() {
 	reader := bufio.NewScanner(os.Stdin)
 	fmt.Println("Welcome to the Pokedex!")
+	pokedexConfig := PokedexConfig{}
+	cache := pokecache.NewCache(5 * time.Second)
 	for {
 		// Print prompt
 		fmt.Printf("Pokedex > ")
@@ -35,8 +45,8 @@ func startRepl() {
 			fmt.Println("Unknown command.")
 			continue
 		}
-		if err := command.callback(); err != nil {
-			fmt.Printf("Encountered error running command: %v\n", command.name)
+		if err := command.callback(&pokedexConfig, cache); err != nil {
+			fmt.Printf("Encountered error running command: %v\nErr: %v", command.name, err)
 		}
 	}
 }
@@ -67,6 +77,11 @@ func getCommands() map[string]cliCommand{
 			name:			"map",
 			description:	"Print Pokemon world locations.",
 			callback:		commandMap,
+		},
+		"mapb": {
+			name:			"mapb",
+			description:	"Print previoud Pokemon locationsi.",
+			callback:		commandMapb,
 		},
 	}
 }
