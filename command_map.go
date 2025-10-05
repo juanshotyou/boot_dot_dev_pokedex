@@ -1,25 +1,23 @@
 package main
 
 import (
-	"fmt"
-	"net/http"
 	"encoding/json"
+	"fmt"
 	"io"
-	"k3gtpi.jumpingcrab.com/go-learning/pokedexcli/internal/pokecache"
+	"net/http"
 )
 
-
-func commandMap(p *PokedexConfig, c *pokecache.Cache) error {
+func commandMap(p *PokedexConfig, a *string) error {
 	var baseUrl string
-	if p.Next == nil {
+	if p.LocationData.Next == nil {
 		baseUrl = "https://pokeapi.co/api/v2/location-area/"
 	} else {
-		baseUrl = *p.Next
+		baseUrl = *p.LocationData.Next
 	}
 
 	var body []byte
 	// Check if respones is available in cache
-	if resp, exists := c.Get(baseUrl); exists {
+	if resp, exists := p.Cache.Get(baseUrl); exists {
 		body = resp
 	} else {
 		client := &http.Client{}
@@ -29,7 +27,7 @@ func commandMap(p *PokedexConfig, c *pokecache.Cache) error {
 			return fmt.Errorf("could not make request to Pokedex API! Err: %w", err)
 		}
 
-		body, err = io.ReadAll(resp.Body)	
+		body, err = io.ReadAll(resp.Body)
 		defer resp.Body.Close()
 		if resp.StatusCode > 299 {
 			return fmt.Errorf("request returned non-200 code! Code: %v Body: %v", resp.StatusCode, body)
@@ -37,13 +35,13 @@ func commandMap(p *PokedexConfig, c *pokecache.Cache) error {
 		if err != nil {
 			return fmt.Errorf("could not read request body! Err: %w", err)
 		}
-		c.Add(baseUrl, body)
+		p.Cache.Add(baseUrl, body)
 	}
 
-	if err := json.Unmarshal(body, &p); err != nil {
+	if err := json.Unmarshal(body, &p.LocationData); err != nil {
 		return fmt.Errorf("could not unmarshal response! Err: %w", err)
 	}
-	for _, location := range p.Results {
+	for _, location := range p.LocationData.Locations {
 		fmt.Println(location["name"])
 	}
 	return nil

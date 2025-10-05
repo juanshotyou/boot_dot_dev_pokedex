@@ -1,26 +1,26 @@
 package main
 
 import (
-	"testing"
 	"fmt"
+	"testing"
 )
 
-func TestCleanInput(t * testing.T) {
+func TestCleanInput(t *testing.T) {
 	cases := []struct {
-		input		string
-		expected	[]string
+		input    string
+		expected []string
 	}{
 		{
-			input: 		" hello world ",
-			expected: 	[]string{"hello", "world"},
+			input:    " hello world ",
+			expected: []string{"hello", "world"},
 		},
 		{
-			input:		"Charmander Bulbasaur PIKACHU",
-			expected:	[]string{"charmander", "bulbasaur", "pikachu"},
+			input:    "Charmander Bulbasaur PIKACHU",
+			expected: []string{"charmander", "bulbasaur", "pikachu"},
 		},
 		{
-			input:		"",
-			expected:	[]string{},
+			input:    "",
+			expected: []string{},
 		},
 	}
 	successCount := 0
@@ -51,7 +51,7 @@ Output:		%v
 Input: 		%v
 Expected: 	%v
 Output:		%v
-`, c.input, c.expected, output)	
+`, c.input, c.expected, output)
 			successCount++
 		}
 	}
